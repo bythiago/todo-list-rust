@@ -29,6 +29,12 @@ export default function Welcome({ laravelVersion }: Props) {
                     >
                         Documentation
                     </a>
+                    <a
+                        href="/todos"
+                        className="font-medium text-zinc-450 underline decoration-zinc-500/30 underline-offset-4 transition hover:decoration-zinc-500 text-[11px]"
+                    >
+                        Todo list
+                    </a>
                 </footer>
             </div>
         </>

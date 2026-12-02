@@ -1,34 +1,127 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Todo List — Laravel for Rust
 
-## About Laravel
+A small full-stack todo list built with [Laravel for Rust](https://laravel.com/rust/docs), Inertia v3, React 19, TypeScript, Tailwind CSS v4, PostgreSQL, and Redis.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+The goal of this repository is to demonstrate the framework's core workflow in a real feature: migrations, typed models, request validation, resource handlers, Inertia pages, and feature tests.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- List all tasks.
+- Add a task with validation.
+- Mark a task as completed or reopen it.
+- Delete a task.
+- See how many tasks are still open.
+- Responsive UI with a typed React/Inertia page.
+- Automated feature tests covering the full request/database flow.
+- Docker Compose stack with PostgreSQL, Redis, migrations, a queue worker, and a scheduler.
 
-## Learning Laravel
+## Tech stack
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+| Layer | Technology |
+| --- | --- |
+| Backend | Rust + Laravel for Rust `0.1` |
+| Frontend | Inertia v3 + React 19 + TypeScript |
+| Styling | Tailwind CSS v4 |
+| Database | PostgreSQL 17 |
+| Cache / queues | Redis 7 |
+| Build | Cargo + Vite Plus |
+| Containers | Docker + Docker Compose |
 
-## Code of Conduct
+## Getting started with Docker
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```shell
+docker compose up --build
+```
 
-## Security Vulnerabilities
+The application is available at <http://localhost:8000>. The todo list is at <http://localhost:8000/todos>.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+The Compose stack starts:
+
+- `app` — the application server on port `8000`;
+- `migrate` — runs migrations once before the app starts;
+- `queue` — processes queued jobs;
+- `scheduler` — runs scheduled tasks;
+- `db` — PostgreSQL;
+- `redis` — cache and queue backend.
+
+Useful commands:
+
+```shell
+docker compose logs -f app
+docker compose run --rm migrate
+docker compose run --rm app inspire
+docker compose down
+```
+
+For production, set `APP_ENV=production`, `APP_DEBUG=false`, a unique `APP_KEY`, a real `APP_URL`, and real database credentials instead of relying on the Compose defaults.
+
+## Local development
+
+Requirements: Rust `1.99`, Node.js `22.18+` or `24.11+`, and PostgreSQL.
+
+```shell
+cp .env.example .env
+cargo run -- key:generate
+cargo run -- migrate
+npm install
+npm run dev
+```
+
+`npm run dev` starts the Rust server, the queue worker, and Vite together.
+
+## Tests and checks
+
+The feature tests use PostgreSQL and `refresh_database`, so configure `DATABASE_URL` (or a `.env.testing`) before running them.
+
+```shell
+cargo test
+cargo test todos
+cargo clippy --all-targets
+cargo fmt --check
+```
+
+Frontend checks:
+
+```shell
+npm run types:check
+npm run check
+npm run build
+```
+
+## Routes
+
+| Method | URI | Action |
+| --- | --- | --- |
+| `GET` | `/todos` | List tasks |
+| `POST` | `/todos` | Create a task |
+| `PATCH` | `/todos/{todo}` | Complete or reopen a task |
+| `DELETE` | `/todos/{todo}` | Delete a task |
+
+## Project structure
+
+```text
+database/migrations/0001_01_01_000003_create_todos_table.rs
+src/models/todo.rs
+src/http/handlers/todos.rs
+src/routes/web.rs
+resources/js/pages/Todos/Index.tsx
+tests/todos.rs
+```
+
+## Study guide
+
+The step-by-step guide (in Brazilian Portuguese) explains the migration, model, validation, handlers, route model binding, Inertia page, and tests:
+
+- [docs/todo-list.md](docs/todo-list.md)
+
+## Scope
+
+This is a public, global todo list: tasks are not linked to users and there is no authentication. The study guide includes suggestions for evolving it into a per-user list, adding editing and filters, and handling due dates.
+
+## Repository
+
+<https://github.com/bythiago/todo-list-rust>
 
 ## License
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](LICENSE.md).
